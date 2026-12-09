@@ -1,4 +1,4 @@
-# AX860i native sensors — 0.1.0 experimental prerelease
+# AX860i native sensors — 0.1.1 experimental prerelease
 
 A Linux USB/hwmon driver for reading an **AX860i only**, with an optional
 standard-library Python readout. This is a maintained experimental, source-only

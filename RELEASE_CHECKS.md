@@ -1,3 +1,22 @@
+# Source verification — 0.1.1, 2026-12-09
+
+Checks on the 0.1.1 tree. The binder fix and version bump only; driver and readout source unchanged:
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest -v test_persistence test_native_readout` | 51 passed (40 persistence, 11 readout) |
+| `python3 -B -m unittest discover -s native/tests -v` | 6 passed |
+| `systemd-analyze verify` on both supplied service units | Exit 0; only an unrelated host-unit KillMode warning |
+| `udevadm verify` on supplied rule | 1 success, 0 failures |
+| Installer `--help` and no-argument plan | Exit 0; no installation performed |
+| Current-header build in a separate copy of `native/` | Built with `W=1` for 7.0.0-38-generic; no load/install; same pahole/BTF caveats |
+| Live binder, development host, fixed helper | Manual start took a cp210x-owned interface to `native snapshot ready` |
+| Archive | Same normalized layout as 0.1.0; re-extraction compared byte for byte, `SHA256SUMS` and all 57 tests rerun inside it |
+
+57 unittest cases are offline checks, not hardware scenarios. Cold boot/replug
+with the fixed binder, PM/reset, future kernels, Secure Boot enabled, and a
+fresh 0.1.1 DKMS install remain unverified.
+
 # Source verification — 2026-10-22
 
 The following checks were recorded during local draft preparation, without

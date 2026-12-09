@@ -342,7 +342,7 @@ class BuildTests(unittest.TestCase):
                                  "test", str(ROOT / "native/dkms.conf")],
                                 check=True, capture_output=True, text=True)
         self.assertIn("--kernelver 9.8.7-future", result.stdout)
-        self.assertIn("/fake/dkms/ax860i-native/0.1.0/build", result.stdout)
+        self.assertIn("/fake/dkms/ax860i-native/0.1.1/build", result.stdout)
         self.assertNotIn("uname", result.stdout)
         self.assertIn("\nyes\nax860i_native\n", result.stdout)
 

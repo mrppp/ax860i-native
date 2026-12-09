@@ -18,4 +18,4 @@ need an explicit plan, user approval, recovery path and separately reported
 kernel/device coverage. Separate offline checks from live activation.
 
 Behavioral changes after this release require a reviewed version bump across
-DKMS and installer paths, not replacement of an installed fixed 0.1.0 tree.
+DKMS and installer paths, not replacement of an installed fixed-version tree.

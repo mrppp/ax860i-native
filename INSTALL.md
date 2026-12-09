@@ -20,7 +20,7 @@ python3 -B -m unittest -v test_persistence test_native_readout
 python3 -B -m unittest discover -s native/tests -v
 ROOT="$PWD"
 KERNEL="$(uname -r)"
-MANIFEST_SHA256="$(python3 -B persistence/package.py --stage "$ROOT/stage-0.1.0")"
+MANIFEST_SHA256="$(python3 -B persistence/package.py --stage "$ROOT/stage-0.1.1")"
 sha256sum persistence/package.py
 ```
 
@@ -31,7 +31,7 @@ do not stage over an earlier approval. `--without-companion` can be added to
 the staging command if desired. Staging regenerates hashes after public
 provenance sanitization; never reuse a development payload manifest.
 
-Inspect every staged file and `stage-0.1.0/manifest.json`. Record its printed
+Inspect every staged file and `stage-0.1.1/manifest.json`. Record its printed
 SHA256, plus the **separate SHA256 of persistence/package.py**. The payload
 manifest does not authenticate the installer. Retain both approval digests
 outside the mutable project. Set `INSTALLER_SHA256` to that reviewed 64-hex
@@ -69,10 +69,10 @@ without sudo using `--help`; then repeat with sudo and `--apply` only if approve
 BOOTSTRAP='import hashlib,sys; from pathlib import Path; p,h=sys.argv[1:3]; b=Path(p).read_bytes(); hashlib.sha256(b).hexdigest()==h or sys.exit("installer hash mismatch"); sys.argv=[p]+sys.argv[3:]; exec(compile(b,p,"exec"),{"__name__":"__main__","__file__":p})'
 /usr/bin/python3 -I -B -c "$BOOTSTRAP" "$ROOT/persistence/package.py" "$INSTALLER_SHA256" --help
 # PRIVILEGED: execute only after the exact scope/digests/kernel are approved.
-sudo /usr/bin/python3 -I -B -c "$BOOTSTRAP" "$ROOT/persistence/package.py" "$INSTALLER_SHA256" --apply "$ROOT/stage-0.1.0" --manifest-sha256 "$MANIFEST_SHA256" --kernelver "$KERNEL"
+sudo /usr/bin/python3 -I -B -c "$BOOTSTRAP" "$ROOT/persistence/package.py" "$INSTALLER_SHA256" --apply "$ROOT/stage-0.1.1" --manifest-sha256 "$MANIFEST_SHA256" --kernelver "$KERNEL"
 ```
 
-Apply copies the source to `/usr/src/ax860i-native-0.1.0`, installs the binder
+Apply copies the source to `/usr/src/ax860i-native-0.1.1`, installs the binder
 under `/usr/local/libexec`, the two units under `/etc/systemd/system`, and the
 one rule under `/etc/udev/rules.d`. Optional companion files go under
 `/usr/local/bin` and `/usr/local/lib/ax860i-sensors`. See the exact manifest.
@@ -103,6 +103,14 @@ to expose a fresh total/voltage/raw power snapshot is not success. Reboot,
 replug, suspend/reset and loading a newly built binary are separate tests;
 they are not validated by unit tests or an already-native binder no-op.
 
+## Upgrading from 0.1.0
+
+Apply never overwrites existing files, so a host with 0.1.0 installed must
+first remove it using the steps below. Substitute `-v 0.1.0` in the DKMS
+removal and check files against the retained 0.1.0 manifest. Then stage,
+review and apply 0.1.1 as above. The only behaviour change is the binder fix
+in CHANGELOG.md.
+
 ## Recovery/removal — targeted and separately approved
 
 There is no automatic uninstaller. Preserve the approved manifest and inspect
@@ -120,7 +128,7 @@ There is no automatic uninstaller. Preserve the approved manifest and inspect
    Do not unload global cp210x or infer a device path from this document.
    Reopening the restored TTY may be needed to configure its UART.
 3. After approving one inventoried kernel, use
-   `sudo dkms remove -m ax860i-native -v 0.1.0 -k "$KERNEL"` with that exact
+   `sudo dkms remove -m ax860i-native -v 0.1.1 -k "$KERNEL"` with that exact
    approved value. Repeat only for separately inventoried/approved kernels;
    never use `--all`. Review collisions/original-module restoration. A loaded
    native module may remain in memory until separately approved unload/reboot.

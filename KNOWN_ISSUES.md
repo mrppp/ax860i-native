@@ -37,4 +37,4 @@
   manifest and errors, stop and review rather than rerunning blindly.
 * Paths and utilities assume Ubuntu/Debian (Python 3.10+, systemd/udev, DKMS).
   Other distributions, architectures, kernels and signing policies are not
-  promised compatible. Version 0.1.0 is fixed in source and runtime paths.
+  promised compatible. Version 0.1.1 is fixed in source and runtime paths.

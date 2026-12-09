@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased — binder fix
+## 0.1.1 — 2026-12-09 — experimental prerelease
 
+* Version bump across DKMS (`PACKAGE_VERSION`), installer source path
+  (`/usr/src/ax860i-native-0.1.1`), manifest version and DKMS commands. The
+  driver, readout and sysfs ABI are unchanged.
+* Upgrading from 0.1.0: the installer refuses to overwrite existing files, so
+  remove 0.1.0 first using INSTALL.md "Recovery/removal" (with
+  `dkms remove -m ax860i-native -v 0.1.0`), then stage and apply 0.1.1.
 * Fix: the binder passed `--` to `fuser`. psmisc 23.x rejects that, printing
   usage on stderr with exit status 1, so the idle check refused every
   cp210x-owned interface as "TTY busy or idle check failed". In practice boot

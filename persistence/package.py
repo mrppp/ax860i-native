@@ -17,7 +17,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = "/usr/src/ax860i-native-0.1.0"
+SOURCE = "/usr/src/ax860i-native-0.1.1"
 SERVICE = "ax860i-native-bind.service"
 NATIVE_FILES = ("ax860i_native.c", "ax860i_core.h", "ax860i_sensors.h",
                 "ax860i_snapshot.h", "ax860i_usb_plan.h", "Makefile",
@@ -54,7 +54,7 @@ def stage_release(destination, companion=True):
     if not destination.parent.resolve().is_relative_to(ROOT):
         raise ValueError("stage parent must be inside this project")
     destination.mkdir(mode=0o755)  # Refuse to overwrite a previous release.
-    manifest = {"package": "ax860i-native", "version": "0.1.0",
+    manifest = {"package": "ax860i-native", "version": "0.1.1",
                 "companion": companion, "files": {}}
     for target, source in sorted(file_map(companion).items()):
         data = source.read_bytes()
@@ -78,7 +78,7 @@ def verified_payload(stage, expected_digest):
     if digest(raw) != expected_digest:
         raise ValueError("manifest hash differs from approved release")
     manifest = json.loads(raw)
-    if (manifest.get("package"), manifest.get("version")) != ("ax860i-native", "0.1.0"):
+    if (manifest.get("package"), manifest.get("version")) != ("ax860i-native", "0.1.1"):
         raise ValueError("unexpected release")
     if not isinstance(manifest.get("companion"), bool):
         raise ValueError("invalid companion selection")
@@ -162,9 +162,9 @@ def apply_release(stage, expected_digest, kernelver):
     # Avoid calling any code from the mutable project once root artifacts are copied.
     copy_payload(payload)
     commands = [
-        ["/usr/sbin/dkms", "add", "-m", "ax860i-native", "-v", "0.1.0"],
-        ["/usr/sbin/dkms", "build", "-m", "ax860i-native", "-v", "0.1.0", "-k", kernelver],
-        ["/usr/sbin/dkms", "install", "-m", "ax860i-native", "-v", "0.1.0", "-k", kernelver],
+        ["/usr/sbin/dkms", "add", "-m", "ax860i-native", "-v", "0.1.1"],
+        ["/usr/sbin/dkms", "build", "-m", "ax860i-native", "-v", "0.1.1", "-k", kernelver],
+        ["/usr/sbin/dkms", "install", "-m", "ax860i-native", "-v", "0.1.1", "-k", kernelver],
         ["/usr/bin/systemctl", "daemon-reload"],
         ["/usr/bin/udevadm", "control", "--reload-rules"],
         ["/usr/bin/systemctl", "enable", SERVICE],
