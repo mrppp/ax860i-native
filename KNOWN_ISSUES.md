@@ -16,7 +16,9 @@
 * Autosuspend continuity is not validated; the driver does not advertise
   autosuspend support. Do not infer suspend/reset safety from offline tests.
 * Current-kernel persistence was configured on the development host, not
-  cold-boot/replug validated. Future-kernel compatibility is untested. DKMS
+  cold-boot/replug validated. The 0.1.0 binder never completed a cp210x
+  handoff because of a `fuser --` incompatibility (see CHANGELOG). The fixed
+  binder has passed a manual start but no cold boot yet. Future-kernel compatibility is untested. DKMS
   autoinstall depends on installed hooks, matching headers/compiler and trust.
 * The newly installed DKMS binary is not yet live-tested. A source-equivalent
   prototype was used on hardware. Offline builds do not validate a new load.

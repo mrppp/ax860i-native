@@ -64,15 +64,24 @@ class Binder:
             raise BindError(f"ownership changed to {owner!r}; refusing {operation}")
         (self.drivers / driver / operation).write_text(interface.name, encoding="ascii")
 
-    def require_idle(self, interface):
-        ttys = sorted(interface.glob("ttyUSB*/tty/ttyUSB*"))
-        ttys += sorted(interface.glob("tty/ttyUSB*"))
-        if not ttys:
-            raise BindError("cp210x TTY not present yet; retry explicitly, no unbind")
+    def require_idle(self, interface, wait=10.0):
+        # At boot/hotplug the interface uevent can precede cp210x creating its
+        # TTY and /dev node, so wait briefly for both before refusing.
+        deadline = self.clock() + wait
+        while True:
+            ttys = sorted(interface.glob("ttyUSB*/tty/ttyUSB*"))
+            ttys += sorted(interface.glob("tty/ttyUSB*"))
+            if ttys and all((self.devroot / tty.name).exists() for tty in ttys):
+                break
+            if self.clock() >= deadline or not self.identity(interface):
+                raise BindError("cp210x TTY not present yet; retry explicitly, no unbind")
+            self.sleep(0.25)
         for tty in ttys:
             if not re.fullmatch(r"ttyUSB[0-9]+", tty.name):
                 raise BindError("unexpected TTY name")
-            result = self.run(["/usr/bin/fuser", "--", str(self.devroot / tty.name)],
+            # psmisc fuser 23.x rejects "--" (prints usage, rc 1); the name is
+            # already constrained to /dev/ttyUSB<n>, so no separator is needed.
+            result = self.run(["/usr/bin/fuser", str(self.devroot / tty.name)],
                               check=False, timeout=5, capture_output=True, text=True)
             # fuser uses 1 for no users; missing/inaccessible nodes are not evidence of idle.
             if (not (self.devroot / tty.name).exists() or result.returncode != 1

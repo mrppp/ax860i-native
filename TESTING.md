@@ -21,8 +21,8 @@ The latter two share a group count of six overall, not live race validation.
 
 Persistence tests mock host writes and subprocesses in the apply path. Tests
 never install, reboot, open the USB/TTY, run an actual binder or alter services.
-The root tests number 50 (39 persistence and 11 companion); combined with six
-native groups this is 56 unittest cases. Historical full-project tests that
+The root tests number 51 (40 persistence and 11 companion); combined with six
+native groups this is 57 unittest cases. Historical full-project tests that
 depend on private live captures are deliberately not shipped.
 
 The `udevadm verify` subcommand is available on the tested systemd/udev 255;

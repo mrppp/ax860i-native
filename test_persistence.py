@@ -130,9 +130,9 @@ class BindingTests(unittest.TestCase):
                          [("cp210x", "unbind", target.name),
                           (binder.NATIVE, "bind", target.name)])
         self.assertEqual([event for event in self.b.events if event[0].startswith("/")],
-                         [("/usr/bin/fuser", "--", str(self.b.devroot / "ttyUSB0")),
+                         [("/usr/bin/fuser", str(self.b.devroot / "ttyUSB0")),
                           ("/usr/sbin/modprobe", binder.NATIVE),
-                          ("/usr/bin/fuser", "--", str(self.b.devroot / "ttyUSB0"))])
+                          ("/usr/bin/fuser", str(self.b.devroot / "ttyUSB0"))])
 
     def test_identity_driver_and_alternate_mismatches_are_untouched(self):
         for key, value in (("vendor", "ffff"), ("product", "ffff"), ("owner", "other")):
@@ -167,9 +167,23 @@ class BindingTests(unittest.TestCase):
     def test_missing_tty_fails_closed(self):
         interface = self.b.make_interface()
         (self.b.devroot / "ttyUSB0").unlink()
-        with self.assertRaisesRegex(binder.BindError, "check failed"):
+        with self.assertRaisesRegex(binder.BindError, "not present yet"):
             self.b.attach(interface)
         self.assertEqual(self.b.owner(interface), "cp210x")
+
+    def test_late_tty_is_awaited_then_bound(self):
+        interface = self.b.make_interface()
+        node = self.b.devroot / "ttyUSB0"
+        node.unlink()
+        start = self.b.now
+        real_sleep = self.b.sleep
+        def sleep(seconds):
+            real_sleep(seconds)
+            if self.b.now - start >= 2:
+                node.touch()
+        self.b.sleep = sleep
+        self.assertEqual(self.b.attach(interface), "native snapshot ready")
+        self.assertGreaterEqual(self.b.now - start, 2)
 
     def test_failed_probe_restores_cp210x_and_reports_error(self):
         interface = self.b.make_interface()

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — binder fix
+
+* Fix: the binder passed `--` to `fuser`. psmisc 23.x rejects that, printing
+  usage on stderr with exit status 1, so the idle check refused every
+  cp210x-owned interface as "TTY busy or idle check failed". In practice boot
+  and hotplug binding never succeeded. `fuser` is now given only the TTY path,
+  which is already constrained to `/dev/ttyUSB<n>`.
+* The binder now waits up to 10 s for cp210x to create the TTY and its `/dev`
+  node before refusing. It still fails closed and makes no unbind if the TTY
+  does not appear.
+* Tests: fuser expectations updated, plus a late-TTY regression test (40
+  persistence tests).
+* Confirmed on the development host by a manual binder start that took a
+  cp210x-owned interface to a ready native snapshot. Cold boot remains
+  unverified.
+
 ## 0.1.0 — 2026-10-22 — experimental prerelease
 
 * Source-only curated native USB/hwmon driver, five-page DC power total and
